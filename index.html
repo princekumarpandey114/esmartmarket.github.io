@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>अपना फ्रेश मार्ट - एकल फ़ाइल ई-कॉमर्स</title>
+  <style>
+    :root{
+      --bg:#f7fff8;
+      --card:#ffffff;
+      --text:#12302a;
+      --muted:#5a6a66;
+      --brand:#1a7f50;
+      --brand-2:#0f6a42;
+      --warn:#c81e1e;
+      --accent:#ffb703;
+      --chip:#e7f8ef;
+      --border:#e2eee6;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,'Noto Sans',sans-serif}
+    a{text-decoration:none;color:var(--brand)}
+    .hidden{display:none !important}
+    .container{max-width:1100px;margin:0 auto;padding:0 16px}
+    .navbar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border)}
+    .nav-container{display:flex;align-items:center;justify-content:space-between;padding:10px 16px}
+    .nav-brand h1{margin:0;font-size:20px;color:var(--brand)}
+    .nav-menu{display:flex;gap:8px;flex-wrap:wrap}
+    .nav-btn{background:var(--chip);color:var(--brand);border:1px solid var(--border);padding:8px 12px;border-radius:8px;cursor:pointer}
+    .nav-btn:hover{background:#dff5ea}
+    .page{display:none}
+    .page.active{display:block}
+    .hero{background:linear-gradient(120deg,#e8fff1,#ffffff);padding:28px 0;border-bottom:1px solid var(--border)}
+    .hero h2{margin:0 0 6px 0;font-size:24px}
+    .hero p{margin:0;color:var(--muted)}
+    .search-section{padding:12px 0;border-bottom:1px solid var(--border);background:#fff}
+    .search-bar{display:flex;gap:8px}
+    .search-bar input{flex:1;padding:10px;border:1px solid var(--border);border-radius:8px}
+    .search-bar button{padding:10px 14px;border:1px solid var(--border);background:var(--brand);color:#fff;border-radius:8px;cursor:pointer}
+    .categories{padding:18px 0}
+    .categories h3{margin:4px 0 12px 0}
+    .category-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+    .category-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center;cursor:pointer}
+    .category-card:hover{outline:2px solid #cfeede}
+    .products{padding:8px 0 20px}
+    .product-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .product-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+    .product-card h4{margin:0}
+    .product-meta{color:var(--muted);font-size:13px}
+    .price{font-weight:700}
+    .btn{padding:8px 10px;border-radius:8px;border:1px solid var(--border);cursor:pointer}
+    .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+    .btn.warn{background:var(--warn);color:#fff;border-color:var(--warn)}
+    .btn.outline{background:#fff;color:var(--brand);border-color:var(--brand)}
+    .card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px}
+    .stack{display:flex;flex-direction:column;gap:10px}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .space-between{display:flex;justify-content:space-between;align-items:center}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+    .muted{color:var(--muted)}
+    .chip{display:inline-block;background:var(--chip);color:var(--brand);padding:4px 8px;border-radius:999px;border:1px solid var(--border);font-size:12px}
+    .table{width:100%;border-collapse:collapse}
+    .table th,.table td{border:1px solid var(--border);padding:8px;text-align:left;vertical-align:top;background:#fff}
+    .table th{background:#f3fbf6}
+    .form input,.form select,.form textarea{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px}
+    .footer{padding:24px 0;color:var(--muted);text-align:center}
+    .notice{padding:10px;border-left:4px solid var(--brand);background:#f2fbf6;border-radius:8px}
+    .danger{border-left-color:var(--warn);background:#fff5f5}
+    .success{border-left-color:#16a34a;background:#effef3}
+    /* Cart */
+    .cart-item{display:grid;grid-template-columns:1fr 110px 110px 90px;gap:8px;align-items:center}
+    .qty{display:flex;gap:6px;align-items:center}
+    .qty button{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:#fff;cursor:pointer}
+    /* Dashboard tabs */
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+    .tab{padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:#fff;cursor:pointer}
+    .tab.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+    /* Responsive */
+    @media (max-width:980px){
+      .product-grid{grid-template-columns:repeat(3,1fr)}
+      .category-grid{grid-template-columns:repeat(4,1fr)}
+    }
+    @media (max-width:720px){
+      .product-grid{grid-template-columns:repeat(2,1fr)}
+      .category-grid{grid-template-columns:repeat(3,1fr)}
+      .cart-item{grid-template-columns:1fr 110px 110px}
+      .hide-sm{display:none}
+    }
+    @media (max-width:480px){
+      .product-grid{grid-template-columns:1fr}
+      .category-grid{grid-template-columns:repeat(2,1fr)}
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Nav -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="nav-brand">
+        <h1>🛒 अपना फ्रेश मार्ट</h1>
+      </div>
+      <div class="nav-menu">
+        <button class="nav-btn" id="homeBtn">होम</button>
+        <button class="nav-btn" id="cartBtn">कार्ट (<span id="cartCount">0</span>)</button>
+        <button class="nav-btn" id="loginBtn">लॉगिन</button>
+        <button class="nav-btn hidden" id="dashboardBtn">डैशबोर्ड</button>
+        <button class="nav-btn hidden" id="logoutBtn">लॉगआउट</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Home -->
+  <section id="home" class="page active">
+    <section class="hero">
+      <div class="container">
+        <h2>ताज़ा सामान, घर तक</h2>
+        <p class="muted">सब्जियां, फल, ग्रोसरी, कॉस्मेटिक्स और घर की सफाई के उत्पाद — तेज़ डिलीवरी के साथ।</p>
+      </div>
+    </section>
+
+    <section class="search-section">
+      <div class="container">
+        <div class="search-bar">
+          <input id="searchInput" placeholder="उत्पाद खोजें...">
+          <button id="searchBtn">🔍 खोजें</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="categories">
+      <div class="container">
+        <h3>श्रेणियाँ</h3>
+        <div id="categoryGrid" class="category-grid"></div>
+      </div>
+    </section>
+
+    <section class="products">
+      <div class="container">
+        <div class="space-between" style="margin-bottom:10px">
+          <h3 style="margin:0">उत्पाद</h3>
+          <div class="row">
+            <span class="chip" id="activeFilter">सभी</span>
+          </div>
+        </div>
+        <div id="productGrid" class="product-grid"></div>
+      </div>
+    </section>
+  </section>
+
+  <!-- Cart -->
+  <section id="cart" class="page">
+    <div class="container stack">
+      <h3>कार्ट</h3>
+      <div id="cartList" class="stack"></div>
+      <div class="grid-2">
+        <div class="card stack">
+          <h4>डिलीवरी विवरण</h4>
+          <div class="form stack">
+            <input id="co_name" placeholder="पूरा नाम">
+            <input id="co_phone" placeholder="मोबाइल नंबर">
+            <textarea id="co_addr" rows="3" placeholder="पता"></textarea>
+            <div class="grid-2">
+              <input id="co_city" placeholder="शहर">
+              <input id="co_pin" placeholder="पिनकोड">
+            </div>
+            <select id="co_slot">
+              <option value="9-12">सुबह 9-12</option>
+              <option value="12-3">दोपहर 12-3</option>
+              <option value="3-6">शाम 3-6</option>
+              <option value="6-9">रात 6-9</option>
+            </select>
+          </div>
+        </div>
+        <div class="card stack">
+          <h4>पेमेंट व संक्षेप</h4>
+          <div class="space-between"><span class="muted">कार्ट कुल</span><strong id="sum_subtotal">₹0</strong></div>
+          <div class="space-between"><span class="muted">डिलीवरी चार्ज</span><strong id="sum_dlv">₹0</strong></div>
+          <div class="space-between"><span class="muted">भुगतान (UPI)</span><span id="sum_upi" class="chip">—</span></div>
+          <hr>
+          <div class="space-between"><strong>कुल</strong><strong id="sum_total">₹0</strong></div>
+          <button class="btn primary" id="placeOrderBtn">ऑर्डर प्लेस करें (WhatsApp)</button>
+          <p class="muted">ऑर्डर प्लेस करने पर WhatsApp में ऑर्डर विवरण के साथ चैट खुल जाएगी।</p>
+          <div id="upiQrBox" class="notice">UPI: <strong id="upiIdText">—</strong><br>QR: UPI ID का QR किसी भी UPI ऐप से जेनरेट किया जा सकता है।</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Auth -->
+  <section id="auth" class="page">
+    <div class="container stack">
+      <h3>लॉगिन / रजिस्टर</h3>
+      <div class="tabs">
+        <button class="tab active" data-tab="loginTab">लॉगिन</button>
+        <button class="tab" data-tab="regTab">रजिस्टर</button>
+      </div>
+      <div id="loginTab" class="card stack">
+        <div class="grid-2">
+          <select id="login_role">
+            <option value="customer">कस्टमर</option>
+            <option value="shopkeeper">दुकानदार</option>
+            <option value="delivery">डिलीवरी पार्टनर</option>
+            <option value="admin">एडमिन</option>
+          </select>
+          <input id="login_username" placeholder="यूज़रनेम">
+        </div>
+        <input id="login_password" placeholder="पासवर्ड" type="password">
+        <button class="btn primary" id="loginSubmit">लॉगिन</button>
+        <div class="notice">एडमिन पासवर्ड: Pandey@123</div>
+      </div>
+      <div id="regTab" class="card stack hidden">
+        <div class="grid-2">
+          <select id="reg_role">
+            <option value="customer">कस्टमर</option>
+            <option value="shopkeeper">दुकानदार</option>
+            <option value="delivery">डिलीवरी पार्टनर</option>
+          </select>
+          <input id="reg_username" placeholder="यूज़रनेम">
+        </div>
+        <input id="reg_name" placeholder="पूरा नाम">
+        <input id="reg_phone" placeholder="मोबाइल नंबर">
+        <input id="reg_password" placeholder="पासवर्ड" type="password">
+        <button class="btn primary" id="regSubmit">रजिस्टर</button>
+        <div class="notice">डिलीवरी पार्टनर रजिस्ट्रेशन को एडमिन द्वारा वेरीफाई किया जा सकता है।</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="dashboard" class="page">
+    <div class="container stack">
+      <div class="space-between">
+        <h3>डैशबोर्ड</h3>
+        <span class="chip" id="whoami">—</span>
+      </div>
+      <div class="tabs" id="dashTabs"></div>
+      <div id="dashView" class="stack"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      © अपना फ्रेश मार्ट — सभी अधिकार सुरक्षित
+    </div>
+  </footer>
+
+  <!-- Beep for delivery partner -->
+  <audio id="beep" preload="auto">
+    <source src="data:audio/mp3;base64,//uQZAAAAAAAAAAAAAAAAAAAA... (trimmed small beep) " type="audio/mp3">
+  </audio>
+
+  <script>
+    // Utilities
+    const $ = (q,root=document)=>root.querySelector(q);
+    const $$ = (q,root=document)=>Array.from(root.querySelectorAll(q));
+    const uid = ()=>'id_'+Math.random().toString(36).slice(2,9);
+    const now = ()=>new Date().toISOString();
+    const currency = v=>'₹'+Number(v||0).toFixed(0);
+    const encode = s=>encodeURIComponent(String(s||'').trim());
+    const sanitize = s=>String(s||'').replace(/[<>&"]/g, c=>({ '<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;' }[c]));
+
+    // localStorage helpers
+    const store = {
+      get:(k,def)=>{ try{const v=localStorage.getItem(k); return v?JSON.parse(v):def }catch(e){ return def } },
+      set:(k,v)=>{ try{localStorage.setItem(k,JSON.stringify(v))}catch(e){} },
+      del:(k)=>{ try{localStorage.removeItem(k)}catch(e){} }
+    };
+
+    // App State
+    const SKEY = {
+      products:'afm_products',
+      orders:'afm_orders',
+      users:'afm_users',
+      settings:'afm_settings'
+    };
+
+    const Defaults = {
+      settings:{ upiId:'', deliveryCharge:40, whatsappNumber:'919999999999', siteTitle:'अपना फ्रेश मार्ट' },
+      categories:[
+        {id:'vegetables', name:'सब्जियां', icon:'🥬'},
+        {id:'fruits', name:'फल', icon:'🍎'},
+        {id:'grocery', name:'ग्रोसरी', icon:'🌾'},
+        {id:'cosmetics', name:'कॉस्मेटिक', icon:'🧴'},
+        {id:'cleaning', name:'घर की सफाई', icon:'🧽'}
+      ],
+      products:[
+        {id:1, name:'टमाटर', price:40, unit:'किलो', description:'ताज़े लाल टमाटर', category:'vegetables', icon:'🍅'},
+        {id:2, name:'प्याज', price:30, unit:'किलो', description:'देसी प्याज', category:'vegetables', icon:'🧅'},
+        {id:3, name:'आलू', price:25, unit:'किलो', description:'ताज़े आलू', category:'vegetables', icon:'🥔'},
+        {id:4, name:'हरी मिर्च', price:80, unit:'किलो', description:'तेज हरी मिर्च', category:'vegetables', icon:'🌶️'},
+        {id:5, name:'सेब', price:120, unit:'किलो', description:'कश्मीरी सेब', category:'fruits', icon:'🍎'},
+        {id:6, name:'केला', price:60, unit:'दर्जन', description:'पके हुए केले', category:'fruits', icon:'🍌'},
+        {id:7, name:'अंगूर', price:100, unit:'किलो', description:'मीठे अंगूर', category:'fruits', icon:'🍇'},
+        {id:8, name:'संतरा', price:80, unit:'किलो', description:'जूसी संतरे', category:'fruits', icon:'🍊'},
+        {id:9, name:'चावल', price:80, unit:'किलो', description:'बासमती चावल', category:'grocery', icon:'🍚'},
+        {id:10, name:'दाल', price:120, unit:'किलो', description:'अरहर की दाल', category:'grocery', icon:'🫘'},
+        {id:11, name:'आटा', price:45, unit:'किलो', description:'गेहूं का आटा', category:'grocery', icon:'🌾'},
+        {id:12, name:'चीनी', price:50, unit:'किलो', description:'सफेद चीनी', category:'grocery', icon:'🧂'},
+        {id:13, name:'शैम्पू', price:200, unit:'बोतल', description:'हर्बल शैम्पू', category:'cosmetics', icon:'🧴'},
+        {id:14, name:'साबुन', price:40, unit:'पीस', description:'नेचुरल साबुन', category:'cosmetics', icon:'🧼'},
+        {id:15, name:'फेस क्रीम', price:150, unit:'ट्यूब', description:'मॉइस्चराइज़र क्रीम', category:'cosmetics', icon:'🧴'},
+        {id:16, name:'नारियल तेल', price:180, unit:'बोतल', description:'नारियल का तेल', category:'cosmetics', icon:'🥥'},
+        {id:17, name:'डिटर्जेंट', price:300, unit:'पैकेट', description:'कपड़े धोने का पाउडर', category:'cleaning', icon:'🧺'},
+        {id:18, name:'फिनाइल', price:80, unit:'बोतल', description:'फ्लोर क्लीनर', category:'cleaning', icon:'🧴'},
+        {id:19, name:'डिश वॉश', price:120, unit:'बोतल', description:'बर्तन धोने का लिक्विड', category:'cleaning', icon:'🍽️'},
+        {id:20, name:'टॉयलेट क्लीनर', price:150, unit:'बोतल', description:'बाथरूम क्लीनर', category:'cleaning', icon:'🚽'}
+      ],
+      users:[
+        {id:'u_admin', username:'admin', name:'सुपर एडमिन', phone:'9000000000', role:'admin', password:'Pandey@123', verified:true},
+        {id:'u_cust', username:'cust1', name:'कस्टमर 1', phone:'9111111111', role:'customer', password:'cust@123', verified:true},
+        {id:'u_shop', username:'shop1', name:'दुकानदार 1', phone:'9222222222', role:'shopkeeper', password:'shop@123', verified:true},
+        {id:'u_del', username:'del1', name:'डिलीवरी 1', phone:'9333333333', role:'delivery', password:'del@123', verified:true, earnings:0}
+      ],
+      orders:[]
+    };
+
+    let STATE = {
+      me:null,
+      cart:[],
+      filter:'all',
+      categories:Defaults.categories
+    };
+
+    // Init persistence
+    const ensureBoot = ()=>{
+      if(!store.get(SKEY.products)) store.set(SKEY.products, Defaults.products);
+      if(!store.get(SKEY.users)) store.set(SKEY.users, Defaults.users);
+      if(!store.get(SKEY.orders)) store.set(SKEY.orders, Defaults.orders);
+      if(!store.get(SKEY.settings)) store.set(SKEY.settings, Defaults.settings);
+    };
+
+    // Navbar interactions
+    const showPage = id=>{
+      $$('.page').forEach(p=>p.classList.remove('active'));
+      $('#'+id).classList.add('active');
+      if(id==='cart') renderCart();
+      if(id==='dashboard') buildDashboard();
+    };
+
+    $('#homeBtn').onclick = ()=>showPage('home');
+    $('#cartBtn').onclick = ()=>showPage('cart');
+    $('#loginBtn').onclick = ()=>{ showPage('auth'); };
+    $('#dashboardBtn').onclick = ()=>{ showPage('dashboard'); };
+    $('#logoutBtn').onclick = ()=>{
+      STATE.me=null; store.set('afm_me', null);
+      $('#dashboardBtn').classList.add('hidden');
+      $('#logoutBtn').classList.add('hidden');
+      $('#loginBtn').classList.remove('hidden');
+      $('#whoami').textContent='—';
+      showPage('home');
+      updateCartCount();
+    };
+
+    // Tabs in auth
+    $$('#auth .tab').forEach(t=>{
+      t.onclick = ()=>{
+        $$('#auth .tab').forEach(x=>x.classList.remove('active'));
+        t.classList.add('active');
+        $('#loginTab').classList.toggle('hidden', t.dataset.tab!=='loginTab');
+        $('#regTab').classList.toggle('hidden', t.dataset.tab!=='regTab');
+      };
+    });
+
+    // Search and filter
+    const renderCategories = ()=>{
+      const wrap = $('#categoryGrid'); wrap.innerHTML='';
+      STATE.categories.forEach(c=>{
+        const div = document.createElement('div');
+        div.className = 'category-card';
+        div.innerHTML = `<div style="font-size:24px">${c.icon}</div><div>${sanitize(c.name)}</div>`;
+        div.onclick = ()=>{ STATE.filter=c.id; $('#activeFilter').textContent=c.name; renderProducts(); };
+        wrap.appendChild(div);
+      });
+      // All chip via title
+      $('#activeFilter').onclick = ()=>{ STATE.filter='all'; $('#activeFilter').textContent='सभी'; renderProducts(); };
+    };
+
+    const renderProducts = ()=>{
+      const all = store.get(SKEY.products, []);
+      const q = $('#searchInput').value.trim().toLowerCase();
+      const list = all.filter(p=>{
+        const byCat = STATE.filter==='all' ? true : p.category===STATE.filter;
+        const byQ = !q || [p.name,p.description,p.category].join(' ').toLowerCase().includes(q);
+        return byCat && byQ;
+      });
+      const grid = $('#productGrid'); grid.innerHTML='';
+      list.forEach(p=>{
+        const card = document.createElement('div');
+        card.className='product-card';
+        card.innerHTML = `
+          <div class="space-between">
+            <h4>${p.icon} ${sanitize(p.name)}</h4>
+            <span class="chip">${sanitize(catName(p.category))}</span>
+          </div>
+          <div class="product-meta">${sanitize(p.description)} • ${sanitize(p.unit)}</div>
+          <div class="space-between">
+            <div class="price">${currency(p.price)}</div>
+            <button class="btn primary">कार्ट में जोड़ें</button>
+          </div>
+        `;
+        card.querySelector('button').onclick = ()=>addToCart(p.id);
+        grid.appendChild(card);
+      });
+    };
+
+    const catName = id => (STATE.categories.find(c=>c.id===id)||{}).name||id;
+
+    $('#searchBtn').onclick = ()=>renderProducts();
+    $('#searchInput').oninput = ()=>renderProducts();
+
+    // Cart logic
+    const loadCart = ()=>{
+      const key = STATE.me? 'afm_cart_'+STATE.me.id : 'afm_cart_guest';
+      STATE.cart = store.get(key, []);
+    };
+    const saveCart = ()=>{
+      const key = STATE.me? 'afm_cart_'+STATE.me.id : 'afm_cart_guest';
+      store.set(key, STATE.cart);
+    };
+    const updateCartCount = ()=>{
+      const count = STATE.cart.reduce((s,i)=>s+i.qty,0);
+      $('#cartCount').textContent = count;
+    };
+    const addToCart = (pid)=>{
+      const p = store.get(SKEY.products, []).find(x=>x.id===pid);
+      if(!p) return;
+      const ex = STATE.cart.find(x=>x.id===pid);
+      if(ex) ex.qty += 1; else STATE.cart.push({id:p.id, name:p.name, price:p.price, unit:p.unit, qty:1});
+      saveCart(); updateCartCount();
+    };
+    const changeQty = (pid, d)=>{
+      const it = STATE.cart.find(x=>x.id===pid); if(!it) return;
+      it.qty = Math.max(1, it.qty + d); saveCart(); renderCart();
+    };
+    const removeItem = (pid)=>{
+      STATE.cart = STATE.cart.filter(x=>x.id!==pid); saveCart(); renderCart();
+    };
+    const renderCart = ()=>{
+      loadCart();
+      const wrap = $('#cartList'); wrap.innerHTML='';
+      if(!STATE.cart.length){
+        wrap.innerHTML = `<div class="notice">कार्ट खाली है। उत्पाद जोड़ें।</div>`;
+      } else {
+        STATE.cart.forEach(it=>{
+          const row = document.createElement('div');
+          row.className='card cart-item';
+          row.innerHTML=`
+            <div><strong>${sanitize(it.name)}</strong><div class="muted">${sanitize(it.unit)}</div></div>
+            <div class="qty"><button>-</button><strong>${it.qty}</strong><button>+</button></div>
+            <div class="price">${currency(it.price*it.qty)}</div>
+            <div><button class="btn warn">हटाएं</button></div>
+          `;
+          const [btnMinus, , , btnRemove] = row.querySelectorAll('button');
+          const btnPlus = row.querySelectorAll('button')[13];
+          btnMinus.onclick=()=>changeQty(it.id,-1);
+          btnPlus.onclick=()=>changeQty(it.id,1);
+          btnRemove.onclick=()=>removeItem(it.id);
+          wrap.appendChild(row);
+        });
+      }
+      // summary
+      const subtotal = STATE.cart.reduce((s,i)=>s + i.price*i.qty, 0);
+      const delivery = store.get(SKEY.settings, Defaults.settings).deliveryCharge||0;
+      $('#sum_subtotal').textContent = currency(subtotal);
+      $('#sum_dlv').textContent = currency(delivery);
+      $('#sum_total').textContent = currency(subtotal+delivery);
+      const upi = store.get(SKEY.settings, Defaults.settings).upiId||'';
+      $('#sum_upi').textContent = upi||'—';
+      $('#upiIdText').textContent = upi||'—';
+    };
+
+    // Auth
+    const login = (role, username, password)=>{
+      const users = store.get(SKEY.users, []);
+      if(role==='admin'){
+        // fixed admin
+        const ok = username==='admin' && password==='Pandey@123';
+        if(!ok) return null;
+        return users.find(u=>u.role==='admin' && u.username==='admin');
+      }
+      return users.find(u=>u.role===role && u.username===username && u.password===password) || null;
+    };
+
+    $('#loginSubmit').onclick = ()=>{
+      const role = $('#login_role').value;
+      const username = $('#login_username').value.trim();
+      const password = $('#login_password').value;
+      const u = login(role, username, password);
+      if(!u){ alert('गलत क्रेडेंशियल्स'); return; }
+      STATE.me = u; store.set('afm_me', u);
+      postLoginUI();
+      showPage('dashboard');
+    };
+
+    $('#regSubmit').onclick = ()=>{
+      const role = $('#reg_role').value;
+      const username = $('#reg_username').value.trim();
+      const name = $('#reg_name').value.trim();
+      const phone = $('#reg_phone').value.trim();
+      const password = $('#reg_password').value;
+      if(!username || !name || !phone || !password){ alert('कृपया सभी फ़ील्ड भरें'); return; }
+      const users = store.get(SKEY.users, []);
+      if(users.some(u=>u.username===username)){ alert('यूज़रनेम उपलब्ध नहीं'); return; }
+      const obj = { id:uid(), username,name,phone, role, password, verified:(role!=='delivery') };
+      users.push(obj); store.set(SKEY.users, users);
+      alert('रजिस्ट्रेशन सफल। अब लॉगिन करें।');
+      // switch to login
+      $$('#auth .tab').click();
+    };
+
+    const postLoginUI = ()=>{
+      $('#loginBtn').classList.add('hidden');
+      $('#dashboardBtn').classList.remove('hidden');
+      $('#logoutBtn').classList.remove('hidden');
+      $('#whoami').textContent = (STATE.me? `${STATE.me.name} • ${roleName(STATE.me.role)}` : '—');
+      updateCartCount();
+    };
+
+    const roleName = r=> r==='admin'?'एडमिन': r==='shopkeeper'?'दुकानदार': r==='delivery'?'डिलीवरी पार्टनर':'कस्टमर';
+
+    // Dashboard
+    const buildDashboard = ()=>{
+      const me = STATE.me; if(!me){ showPage('auth'); return; }
+      const tabs = $('#dashTabs'); tabs.innerHTML='';
+      const view = $('#dashView'); view.innerHTML='';
+      const addTab = (id,label,render)=>{
+        const b = document.createElement('button'); b.className='tab'; b.textContent=label;
+        b.onclick=()=>{ $$('#dashboard .tab').forEach(x=>x.classList.remove('active')); b.classList.add('active'); render(view); };
+        tabs.appendChild(b); return b;
+      };
+
+      if(me.role==='admin'){
+        const renders = {
+          overview: el=>{
+            const orders = store.get(SKEY.orders, []);
+            const users = store.get(SKEY.users, []);
+            const total = orders.reduce((s,o)=>s+o.total,0);
+            el.innerHTML = `
+              <div class="grid-3">
+                <div class="card stack"><div class="muted">कुल ऑर्डर</div><div style="font-size:22px">${orders.length}</div></div>
+                <div class="card stack"><div class="muted">कुल बिक्री</div><div style="font-size:22px">${currency(total)}</div></div>
+                <div class="card stack"><div class="muted">यूज़र</div><div style="font-size:22px">${users.length}</div></div>
+              </div>
+              <div class="card stack">
+                <h4>हालिया ऑर्डर</h4>
+                ${orders.slice(-5).reverse().map(o=>`
+                  <div class="space-between">
+                    <div>#${o.code} • ${sanitize(o.customer?.name||'')} • <span class="muted">${o.status}</span></div>
+                    <div>${currency(o.total)}</div>
+                  </div>
+                `).join('') || '<div class="muted">कोई ऑर्डर नहीं</div>'}
+              </div>
+            `;
+          },
+          products: el=>{
+            const list = store.get(SKEY.products, []);
+            el.innerHTML = `
+              <div class="grid-2">
+                <div class="card stack">
+                  <h4>उत्पाद जोड़ें/संपादित</h4>
+                  <div class="form stack">
+                    <input id="ap_name" placeholder="नाम">
+                    <input id="ap_price" type="number" placeholder="मूल्य">
+                    <input id="ap_unit" placeholder="यूनिट (किलो/पीस...)">
+                    <select id="ap_cat">
+                      ${STATE.categories.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}
+                    </select>
+                    <input id="ap_icon" placeholder="आइकन (emoji)">
+                    <textarea id="ap_desc" rows="2" placeholder="विवरण"></textarea>
+                    <div class="row">
+                      <button class="btn primary" id="ap_add">जोड़ें</button>
+                      <button class="btn outline" id="ap_reset">रीसेट</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="card stack">
+                  <h4>उत्पाद सूची</h4>
+                  <table class="table">
+                    <thead><tr><th>नाम</th><th>मूल्य</th><th>कैटेगरी</th><th>क्रिया</th></tr></thead>
+                    <tbody id="ap_list"></tbody>
+                  </table>
+                </div>
+              </div>
+            `;
+            const tbody = $('#ap_list');
+            const draw = ()=>{
+              const data = store.get(SKEY.products, []);
+              tbody.innerHTML = data.map(p=>`
+                <tr>
+                  <td>${sanitize(p.icon||'')} ${sanitize(p.name)}</td>
+                  <td>${currency(p.price)} / ${sanitize(p.unit)}</td>
+                  <td>${sanitize(catName(p.category))}</td>
+                  <td class="row"><button class="btn outline" data-e="${p.id}">एडिट</button><button class="btn warn" data-d="${p.id}">हटाएं</button></td>
+                </tr>
+              `).join('');
+              // attach
+              $$('button[data-d]').forEach(b=>b.onclick=()=>{
+                const id = Number(b.getAttribute('data-d'));
+                const arr = store.get(SKEY.products, []).filter(x=>x.id!==id);
+                store.set(SKEY.products, arr); draw(); renderProducts();
+              });
+              $$('button[data-e]').forEach(b=>b.onclick=()=>{
+                const id = Number(b.getAttribute('data-e'));
+                const p = store.get(SKEY.products, []).find(x=>x.id===id); if(!p) return;
+                $('#ap_name').value=p.name; $('#ap_price').value=p.price; $('#ap_unit').value=p.unit;
+                $('#ap_cat').value=p.category; $('#ap_icon').value=p.icon||''; $('#ap_desc').value=p.description||'';
+                $('#ap_add').textContent='अपडेट';
+                $('#ap_add').onclick=()=>{
+                  const list=store.get(SKEY.products, []);
+                  const idx=list.findIndex(x=>x.id===id);
+                  list[idx]={...p, name:$('#ap_name').value.trim(), price:Number($('#ap_price').value||0), unit:$('#ap_unit').value.trim(), category:$('#ap_cat').value, icon:$('#ap_icon').value.trim(), description:$('#ap_desc').value.trim()};
+                  store.set(SKEY.products, list); draw(); renderProducts(); $('#ap_reset').click();
+                };
+              });
+            };
+            $('#ap_add').onclick=()=>{
+              const p={ id:Date.now(), name:$('#ap_name').value.trim(), price:Number($('#ap_price').value||0), unit:$('#ap_unit').value.trim(), category:$('#ap_cat').value, icon:$('#ap_icon').value.trim(), description:$('#ap_desc').value.trim() };
+              if(!p.name||!p.price||!p.unit){ alert('नाम/मूल्य/यूनिट आवश्यक'); return; }
+              const arr = store.get(SKEY.products, []); arr.push(p); store.set(SKEY.products, arr); $('#ap_reset').click(); draw(); renderProducts();
+            };
+            $('#ap_reset').onclick=()=>{ $('#ap_name').value=$('#ap_price').value=$('#ap_unit').value=$('#ap_icon').value=$('#ap_desc').value=''; $('#ap_add').textContent='जोड़ें'; };
+            draw();
+          },
+          orders: el=>{
+            const draw=()=>{
+              const orders = store.get(SKEY.orders, []);
+              const users = store.get(SKEY.users, []);
+              el.innerHTML = `
+                <div class="card stack">
+                  <h4>ऑर्डर मैनेजमेंट</h4>
+                  <table class="table">
+                    <thead><tr><th>कोड</th><th>कस्टमर</th><th>राशि</th><th>स्टेटस</th><th>डिलीवरी</th><th>क्रिया</th></tr></thead>
+                    <tbody>
+                      ${orders.map(o=>{
+                        const partner = o.assignedTo? users.find(u=>u.id===o.assignedTo):null;
+                        return `
+                          <tr>
+                            <td>#${o.code}</td>
+                            <td>${sanitize(o.customer?.name||'')}<br><span class="muted">${sanitize(o.customer?.phone||'')}</span></td>
+                            <td>${currency(o.total)}</td>
+                            <td>${sanitize(o.status)}</td>
+                            <td>${partner? sanitize(partner.name)+' ('+partner.phone+')' : '<span class="muted">Unassigned</span>'}</td>
+                            <td>
+                              <div class="row">
+                                <select data-assign="${o.id}">
+                                  <option value="">— असाइन —</option>
+                                  ${users.filter(u=>u.role==='delivery' && u.verified!==false).map(u=>`<option value="${u.id}">${sanitize(u.name)} (${sanitize(u.phone)})</option>`).join('')}
+                                </select>
+                                <select data-status="${o.id}">
+                                  ${['Placed','Assigned','Out for delivery','Delivered','Cancelled'].map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}
+                                </select>
+                              </div>
+                            </td>
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              `;
+              $$('select[data-assign]').forEach(sel=> sel.onchange = ()=>{
+                const oid = sel.getAttribute('data-assign'); const val = sel.value||null;
+                const orders = store.get(SKEY.orders, []); const o = orders.find(x=>x.id===oid); if(!o) return;
+                o.assignedTo = val; if(val) o.status='Assigned';
+                store.set(SKEY.orders, orders);
+                notifyPartnerAssignment(o);
+                draw();
+              });
+              $$('select[data-status]').forEach(sel=> sel.onchange = ()=>{
+                const oid = sel.getAttribute('data-status'); const v = sel.value;
+                const orders = store.get(SKEY.orders, []); const o = orders.find(x=>x.id===oid); if(!o) return;
+                o.status = v; if(v==='Delivered' && o.assignedTo){ // add earning
+                  const users = store.get(SKEY.users, []); const d = users.find(u=>u.id===o.assignedTo);
+                  if(d){ d.earnings = (d.earnings||0) + (o.deliveryCharge||0); store.set(SKEY.users, users); }
+                }
+                store.set(SKEY.orders, orders); draw();
+              });
+            };
+            draw();
+          },
+          users: el=>{
+            const draw=()=>{
+              const users = store.get(SKEY.users, []);
+              el.innerHTML = `
+                <div class="grid-2">
+                  <div class="card stack">
+                    <h4>यूज़र सूची</h4>
+                    <table class="table">
+                      <thead><tr><th>नाम</th><th>रोल</th><th>फोन</th><th>वेरिफाई</th><th>क्रिया</th></tr></thead>
+                      <tbody>
+                        ${users.map(u=>`
+                          <tr>
+                            <td>${sanitize(u.name)}<br><span class="muted">${sanitize(u.username)}</span></td>
+                            <td>${roleName(u.role)}</td>
+                            <td>${sanitize(u.phone||'')}</td>
+                            <td>${u.verified!==false? '✔️' : '❌'}</td>
+                            <td class="row">
+                              <button class="btn outline" data-v="${u.id}">${u.verified!==false?'अनवेरिफाई':'वेरिफाई'}</button>
+                              ${u.role!=='admin'? `<button class="btn warn" data-x="${u.id}">हटाएं</button>`:''}
+                            </td>
+                          </tr>
+                        `).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="card stack">
+                    <h4>डिलीवरी पार्टनर जोड़ें</h4>
+                    <div class="form stack">
+                      <input id="ad_name" placeholder="नाम">
+                      <input id="ad_phone" placeholder="मोबाइल">
+                      <input id="ad_user" placeholder="यूज़रनेम">
+                      <input id="ad_pass" placeholder="पासवर्ड" type="password">
+                      <button class="btn primary" id="ad_add">जोड़ें</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+              $$('button[data-v]').forEach(b=>b.onclick=()=>{
+                const id=b.getAttribute('data-v');
+                const users=store.get(SKEY.users,[]);
+                const u=users.find(x=>x.id===id); if(!u) return;
+                u.verified = !(u.verified!==false);
+                store.set(SKEY.users, users); draw();
+              });
+              $$('button[data-x]').forEach(b=>b.onclick=()=>{
+                const id=b.getAttribute('data-x');
+                let users=store.get(SKEY.users,[]);
+                users = users.filter(x=>x.id!==id);
+                store.set(SKEY.users, users); draw();
+              });
+              $('#ad_add').onclick=()=>{
+                const name=$('#ad_name').value.trim(), phone=$('#ad_phone').value.trim(), username=$('#ad_user').value.trim(), password=$('#ad_pass').value;
+                if(!name||!phone||!username||!password){ alert('पूरा भरें'); return; }
+                const users=store.get(SKEY.users,[]);
+                if(users.some(u=>u.username===username)){ alert('यूज़रनेम मौजूद'); return; }
+                users.push({id:uid(), name, phone, username, password, role:'delivery', verified:true, earnings:0});
+                store.set(SKEY.users, users); alert('पार्टनर जोड़ दिया गया'); draw();
+              };
+            };
+            draw();
+          },
+          settings: el=>{
+            const s = store.get(SKEY.settings, Defaults.settings);
+            el.innerHTML = `
+              <div class="grid-2">
+                <div class="card stack">
+                  <h4>पेमेंट सेटिंग (UPI)</h4>
+                  <input id="st_upi" placeholder="UPI ID" value="${sanitize(s.upiId||'')}">
+                  <div class="muted">UPI QR किसी भी UPI ऐप से बनाकर दिखाया जा सकता है; यहाँ UPI ID सेव करें।</div>
+                </div>
+                <div class="card stack">
+                  <h4>डिलीवरी सेटिंग</h4>
+                  <input id="st_dlv" type="number" placeholder="डिलीवरी चार्ज" value="${Number(s.deliveryCharge||0)}">
+                </div>
+                <div class="card stack">
+                  <h4>WhatsApp नंबर (बिज़नेस)</h4>
+                  <input id="st_wa" placeholder="इंटरनेशनल फॉर्मेट (जैसे 919999999999)" value="${sanitize(s.whatsappNumber||'')}">
+                  <div class="muted">WhatsApp Click-to-Chat के लिए पूर्ण नंबर आवश्यक।</div>
+                </div>
+                <div class="card stack">
+                  <h4>साइट शीर्षक</h4>
+                  <input id="st_title" placeholder="साइट नाम" value="${sanitize(s.siteTitle||'')}">
+                </div>
+              </div>
+              <div class="row">
+                <button class="btn primary" id="st_save">सेव</button>
+              </div>
+              <div class="notice">परिवर्तन तुरंत लागू होंगे।</div>
+            `;
+            $('#st_save').onclick=()=>{
+              const ns = {
+                upiId: $('#st_upi').value.trim(),
+                deliveryCharge: Number($('#st_dlv').value||0),
+                whatsappNumber: $('#st_wa').value.trim(),
+                siteTitle: $('#st_title').value.trim() || 'अपना फ्रेश मार्ट'
+              };
+              store.set(SKEY.settings, ns);
+              document.title = ns.siteTitle+' - एकल फ़ाइल ई-कॉमर्स';
+              alert('सेटिंग सेव हुई');
+              renderCart();
+            };
+          }
+        };
+        const t1=addTab('ov','ओवरव्यू',renders.overview);
+        addTab('pr','उत्पाद',renders.products);
+        addTab('or','ऑर्डर',renders.orders);
+        addTab('us','यूज़र',renders.users);
+        addTab('st','सेटिंग',renders.settings);
+        t1.click();
+      }
+
+      if(me.role==='customer'){
+        const renders={
+          orders: el=>{
+            const mine = store.get(SKEY.orders, []).filter(o=>o.customerId===me.id).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+            el.innerHTML = `
+              <div class="card stack">
+                <h4>मेरे ऑर्डर</h4>
+                ${mine.map(o=>`
+                  <div class="card stack">
+                    <div class="space-between"><strong>#${o.code}</strong><strong>${currency(o.total)}</strong></div>
+                    <div class="row">
+                      <span class="chip">${sanitize(o.status)}</span>
+                      ${o.assignedTo? `<span class="chip">डिलीवरी: ${sanitize(getUser(o.assignedTo)?.name||'')}</span>`:''}
+                    </div>
+                    <div class="muted">${sanitize(o.customer?.address||'')}</div>
+                    <div class="row">
+                      <button class="btn outline" data-wa="${o.id}">WhatsApp</button>
+                      <button class="btn" data-re="${o.id}">दोबारा ऑर्डर</button>
+                    </div>
+                  </div>
+                `).join('') || '<div class="muted">कोई ऑर्डर नहीं</div>'}
+              </div>
+            `;
+            $$('button[data-wa]').forEach(b=>b.onclick=()=>{
+              const id=b.getAttribute('data-wa'); const o = store.get(SKEY.orders,[]).find(x=>x.id===id);
+              if(o) openWhatsAppForOrder(o);
+            });
+            $$('button[data-re]').forEach(b=>b.onclick=()=>{
+              const id=b.getAttribute('data-re'); const o = store.get(SKEY.orders,[]).find(x=>x.id===id);
+              if(!o) return;
+              STATE.cart = o.items.map(i=>({id:i.id, name:i.name, price:i.price, unit:i.unit, qty:i.qty}));
+              saveCart(); updateCartCount(); showPage('cart'); renderCart();
+            });
+          },
+          profile: el=>{
+            el.innerHTML=`
+              <div class="grid-2">
+                <div class="card stack">
+                  <h4>प्रोफ़ाइल</h4>
+                  <div class="form stack">
+                    <input id="cp_name" value="${sanitize(me.name)}">
+                    <input id="cp_phone" value="${sanitize(me.phone||'')}">
+                    <button class="btn primary" id="cp_save">सेव</button>
+                  </div>
+                </div>
+                <div class="card stack">
+                  <h4>खाता</h4>
+                  <div class="notice">यूज़रनेम: <strong>${sanitize(me.username)}</strong></div>
+                </div>
+              </div>
+            `;
+            $('#cp_save').onclick=()=>{
+              const users=store.get(SKEY.users,[]); const u=users.find(x=>x.id===me.id);
+              u.name=$('#cp_name').value.trim(); u.phone=$('#cp_phone').value.trim();
+              store.set(SKEY.users, users); STATE.me=u; store.set('afm_me', u); alert('सेव हुआ');
+              $('#whoami').textContent = `${STATE.me.name} • ${roleName(STATE.me.role)}`;
+            };
+          }
+        };
+        const t1=addTab('o','मेरे ऑर्डर',renders.orders);
+        addTab('p','प्रोफ़ाइल',renders.profile);
+        t1.click();
+      }
+
+      if(me.role==='shopkeeper'){
+        const renders={
+          inventory: el=>{
+            const draw=()=>{
+              const list = store.get(SKEY.products, []).filter(p=>true);
+              el.innerHTML = `
+                <div class="card stack">
+                  <h4>इन्वेंट्री</h4>
+                  <table class="table">
+                    <thead><tr><th>उत्पाद</th><th>मूल्य</th><th>कैटेगरी</th></tr></thead>
+                    <tbody>
+                      ${list.map(p=>`
+                        <tr>
+                          <td>${sanitize(p.name)}</td>
+                          <td>${currency(p.price)} / ${sanitize(p.unit)}</td>
+                          <td>${sanitize(catName(p.category))}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              `;
+            }; draw();
+          },
+          fulfillment: el=>{
+            const draw=()=>{
+              const orders = store.get(SKEY.orders, []).filter(o=>['Placed','Assigned','Out for delivery'].includes(o.status));
+              el.innerHTML = `
+                <div class="card stack">
+                  <h4>फुलफिलमेंट</h4>
+                  ${orders.map(o=>`
+                    <div class="space-between card">
+                      <div>#${o.code} • ${sanitize(o.customer?.name||'')} — <span class="muted">${o.status}</span></div>
+                      <div>${currency(o.total)}</div>
+                    </div>
+                  `).join('') || '<div class="muted">कोई पेंडिंग ऑर्डर नहीं</div>'}
+                </div>
+              `;
+            }; draw();
+          },
+          analytics: el=>{
+            const orders = store.get(SKEY.orders, []);
+            const sales = orders.reduce((s,o)=>s+o.total,0);
+            el.innerHTML = `
+              <div class="grid-3">
+                <div class="card stack"><div class="muted">कुल ऑर्डर</div><div style="font-size:22px">${orders.length}</div></div>
+                <div class="card stack"><div class="muted">कुल बिक्री</div><div style="font-size:22px">${currency(sales)}</div></div>
+                <div class="card stack"><div class="muted">एवरेज</div><div style="font-size:22px">${currency(orders.length? Math.round(sales/orders.length):0)}</div></div>
+              </div>
+            `;
+          }
+        };
+        const t1=addTab('inv','इन्वेंट्री',renders.inventory);
+        addTab('ful','फुलफिलमेंट',renders.fulfillment);
+        addTab('ana','एनालिटिक्स',renders.analytics);
+        t1.click();
+      }
+
+      if(me.role==='delivery'){
+        const renders={
+          assigned: el=>{
+            const draw=()=>{
+              const orders = store.get(SKEY.orders, []).filter(o=>o.assignedTo===me.id && ['Assigned','Out for delivery'].includes(o.status));
+              el.innerHTML = `
+                <div class="card stack">
+                  <h4>असाइन किए गए ऑर्डर</h4>
+                  ${orders.map(o=>`
+                    <div class="card stack">
+                      <div class="space-between">
+                        <strong>#${o.code}</strong>
+                        <div class="row">
+                          <span class="chip">${sanitize(o.status)}</span>
+                          <span class="chip">₹${o.deliveryCharge||0}</span>
+                        </div>
+                      </div>
+                      <div class="muted">${sanitize(o.customer?.name||'')} • ${sanitize(o.customer?.phone||'')}</div>
+                      <div class="muted">${sanitize(o.customer?.address||'')} (${sanitize(o.customer?.pincode||'')})</div>
+                      <div class="row">
+                        <button class="btn outline" data-call="${o.customer?.phone||''}">कॉल</button>
+                        <button class="btn" data-map="${encodeURIComponent(o.customer?.address||'')}">मैप</button>
+                        <select data-step="${o.id}">
+                          ${['Assigned','Out for delivery','Delivered'].map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}
+                        </select>
+                      </div>
+                    </div>
+                  `).join('') || '<div class="muted">कोई असाइनमेंट नहीं</div>'}
+                </div>
+              `;
+              $$('button[data-call]').forEach(b=> b.onclick=()=>{ if(b.getAttribute('data-call')) location.href='tel:'+b.getAttribute('data-call'); });
+              $$('button[data-map]').forEach(b=> b.onclick=()=>{ window.open('https://www.google.com/maps/search/?api=1&query='+b.getAttribute('data-map'),'_blank'); });
+              $$('select[data-step]').forEach(sel=> sel.onchange=()=>{
+                const id=sel.getAttribute('data-step'); const v=sel.value;
+                const orders=store.get(SKEY.orders,[]); const o=orders.find(x=>x.id===id); if(!o) return;
+                o.status=v; store.set(SKEY.orders, orders); draw();
+              });
+            }; draw();
+          },
+          earnings: el=>{
+            const u = store.get(SKEY.users, []).find(x=>x.id===me.id);
+            const earned = u?.earnings||0;
+            const delivered = store.get(SKEY.orders, []).filter(o=>o.assignedTo===me.id && o.status==='Delivered').length;
+            el.innerHTML = `
+              <div class="grid-3">
+                <div class="card stack"><div class="muted">कुल डिलीवरी</div><div style="font-size:22px">${delivered}</div></div>
+                <div class="card stack"><div class="muted">कुल कमाई</div><div style="font-size:22px">${currency(earned)}</div></div>
+                <div class="card stack"><div class="muted">स्थिति</div><div style="font-size:22px">सक्रिय</div></div>
+              </div>
+            `;
+          }
+        };
+        const t1=addTab('as','असाइनमेंट',renders.assigned);
+        addTab('er','कमाई',renders.earnings);
+        t1.click();
+      }
+    };
+
+    // Notify delivery partner when an order is assigned
+    const notifyPartnerAssignment = (order)=>{
+      // mark a flag for this order to trigger on partner side
+      const key='afm_notify_'+order.assignedTo;
+      const list = store.get(key, []);
+      list.push(order.id);
+      store.set(key, list);
+    };
+
+    // Partner listener (polling)
+    const pollAssignments = ()=>{
+      const me = STATE.me; if(!me || me.role!=='delivery') return;
+      const key='afm_notify_'+me.id;
+      const list = store.get(key, []);
+      if(list && list.length){
+        // play sound and clear
+        const beep = $('#beep');
+        if(beep && beep.play) { try{beep.play()}catch(e){} }
+        store.set(key, []);
+        // banner
+        alert('नया ऑर्डर असाइन किया गया!');
+        if($('#dashboard').classList.contains('active')) buildDashboard();
+      }
+    };
+    setInterval(pollAssignments, 3500);
+
+    // Checkout -> Order + WhatsApp
+    $('#placeOrderBtn').onclick = ()=>{
+      if(!STATE.cart.length){ alert('कार्ट खाली है'); return; }
+      const name=$('#co_name').value.trim(), phone=$('#co_phone').value.trim(), addr=$('#co_addr').value.trim(), city=$('#co_city').value.trim(), pin=$('#co_pin').value.trim(), slot=$('#co_slot').value;
+      if(!name||!phone||!addr||!city||!pin){ alert('कृपया डिलीवरी विवरण भरें'); return; }
+      const subtotal = STATE.cart.reduce((s,i)=>s+i.price*i.qty,0);
+      const settings = store.get(SKEY.settings, Defaults.settings);
+      const delivery = settings.deliveryCharge||0;
+      const total = subtotal + delivery;
+
+      const order = {
+        id: uid(),
+        code: 'AFM'+String(Math.floor(Math.random()*90000)+10000),
+        items: STATE.cart.map(i=>({id:i.id,name:i.name,unit:i.unit,price:i.price,qty:i.qty})),
+        customerId: STATE.me?.id || null,
+        customer: { name, phone, address: addr+', '+city, pincode: pin, slot },
+        status:'Placed',
+        assignedTo: null,
+        deliveryCharge: delivery,
+        total,
+        createdAt: now(),
+        payment:{ method:'UPI', upiId: settings.upiId||'' }
+      };
+      const orders=store.get(SKEY.orders,[]); orders.push(order); store.set(SKEY.orders, orders);
+
+      // Clear cart
+      STATE.cart=[]; saveCart(); updateCartCount(); renderCart();
+
+      // Open WhatsApp with prefilled message
+      openWhatsAppForOrder(order);
+      alert('ऑर्डर प्लेस हुआ और WhatsApp चैट खुल गई।');
+    };
+
+    const openWhatsAppForOrder = (order)=>{
+      const s = store.get(SKEY.settings, Defaults.settings);
+      const phone = s.whatsappNumber||'';
+      const lines = [];
+      lines.push(`नया ऑर्डर • ${order.code}`);
+      lines.push(`कस्टमर: ${order.customer.name} (${order.customer.phone})`);
+      lines.push(`पता: ${order.customer.address} - ${order.customer.pincode}`);
+      lines.push(`स्लॉट: ${order.customer.slot}`);
+      lines.push(`आइटम:`);
+      order.items.forEach(i=> lines.push(`• ${i.name} x ${i.qty} (${i.unit}) = ₹${i.price*i.qty}`));
+      lines.push(`डिलीवरी: ₹${order.deliveryCharge||0}`);
+      lines.push(`कुल: ₹${order.total}`);
+      if(order.payment?.upiId) lines.push(`UPI: ${order.payment.upiId}`);
+      const text = encode(lines.join('\n'));
+      const url = `https://api.whatsapp.com/send?phone=${encode(phone)}&text=${text}`;
+      window.open(url,'_blank');
+    };
+
+    // Helpers
+    const getUser = id=> store.get(SKEY.users, []).find(u=>u.id===id);
+
+    // Boot
+    ensureBoot();
+    STATE.me = store.get('afm_me', null);
+    loadCart(); updateCartCount();
+
+    // Initial UI
+    renderCategories();
+    renderProducts();
+    if(STATE.me){ postLoginUI(); }
+
+  </script>
+</body>
+</html>
